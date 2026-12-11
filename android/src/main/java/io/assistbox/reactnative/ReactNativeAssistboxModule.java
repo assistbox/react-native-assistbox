@@ -130,6 +130,10 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 		});
 	}
 
+	/**
+	 * @deprecated Use {@link #initNativeC2CModuleAsAgent} instead.
+	 */
+	@Deprecated
 	@ReactMethod
 	public void initC2CModuleAsAgent(ReadableMap options,
 			Callback successCallback,
