@@ -4,8 +4,23 @@ React Native bridge for the [Assistbox](https://assistbox.io) video calling and 
 
 ## Requirements
 
-- **iOS:** 13.0+, CocoaPods. The `AssistboxLib` and `WebRTC` xcframeworks (provided by Assistbox) must be added by the consuming app.
-- **Android:** minSdk 24, compileSdk 34. The Assistbox SDK 24.x AARs (`assistbox-*.aar`, `libwebrtc-*.aar`) must be provided by the consuming app.
+- **iOS:** 13.0+, CocoaPods. The `AssistboxLib` and `WebRTC` xcframeworks (provided by Assistbox) must be added by the consuming app. See [SDK version compatibility](#sdk-version-compatibility).
+- **Android:** minSdk 24, compileSdk 34. The Assistbox Android SDK AARs (`assistbox-*.aar`, `libwebrtc-*.aar`) must be provided by the consuming app. See [SDK version compatibility](#sdk-version-compatibility).
+
+## SDK version compatibility
+
+The bridge version does not have to match the native SDK version. Package tags follow the
+SDK release in which the bridge was last updated, but a newer SDK release can be used with
+the same bridge version as long as it does not change the public SDK APIs the bridge uses.
+The Android and iOS SDKs share the same release versions.
+
+A new bridge release is published only when such an API change occurs. Features added in a
+newer SDK release are not available from JavaScript until the bridge exposes them.
+
+| Bridge | Assistbox SDK |
+|---|---|
+| `v24.0.0` | 24.x, 25.x, 26.x |
+| `v27.0.0` | 27.x |
 
 ## Installation
 
@@ -13,9 +28,11 @@ Add the package from a git tag:
 
 ```json
 "dependencies": {
-	"react-native-assistbox": "github:assistbox/react-native-assistbox#v24.0.0"
+	"react-native-assistbox": "github:assistbox/react-native-assistbox#<bridge-version>"
 }
 ```
+
+Replace `<bridge-version>` with the bridge tag matching your Assistbox SDK version; see [SDK version compatibility](#sdk-version-compatibility).
 
 ### iOS
 
