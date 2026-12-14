@@ -9,6 +9,9 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {('videoRoom'|'sip')} [webrtcPluginType] iOS and Android. Default: 'videoRoom'.
  * @property {string} [eventHandlerToken] iOS and Android.
  * @property {Object<string,string>} [eventHandlerHeaders] iOS and Android.
+ * @property {{video?: boolean, audio?: boolean}} [initialMediaVisibility] iOS native C2C Agent (SFU).
+ *   Whether the agent's video/audio reaches the other participants when the call starts. A missing
+ *   value follows the company configuration (MEETING HOST_VIDEO_VISIBLE / HOST_AUDIO_VISIBLE), then visible.
  */
 
 /**
@@ -22,6 +25,12 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * - "onSocketReconnectionSuccess": null.
  * - "onStartScreenShareButtonClick" / "onStopScreenShareButtonClick": null — when a listener
  *   is registered, the SDK default behavior (start/stopScreenShare) is suppressed.
+ * - "onToggleMediaVisibilityButtonClick": { mediaType: 'video'|'audio', state: boolean } — iOS native
+ *   C2C Agent (SFU). `state` is the requested visibility; when a listener is registered, the SDK default
+ *   (toggleMediaVisibility) is suppressed.
+ * - "onToggleMediaVisibility": { mediaType: 'video'|'audio', state: boolean } — iOS native C2C Agent (SFU).
+ *   The applied visibility, including the state sent when the call starts. Failures are reported via
+ *   onError with code MEDIA_VISIBILITY_TOGGLING_ERROR.
  * PiP enter failures are reported via onError with code PICTURE_IN_PICTURE_ENTER_ERROR.
  */
 
@@ -291,7 +300,8 @@ export default {
 	/**
 	 * Actions (iOS and Android) include: startScreenShare, stopScreenShare, pauseScreenShare,
 	 * resumeScreenShare, hideComponents/showComponents ({ components: string[] }) and
-	 * stopMeeting ({ showEndMeetingDialog?: boolean }). See docs/api/dispatchAction.md.
+	 * stopMeeting ({ showEndMeetingDialog?: boolean }). iOS native C2C Agent (SFU) only:
+	 * toggleMediaVisibility ({ mediaType: 'video'|'audio', state: boolean }). See docs/api/dispatchAction.md.
 	 */
 	dispatchAction(action, params = {}) {
 		if (!ReactNativeAssistbox) {

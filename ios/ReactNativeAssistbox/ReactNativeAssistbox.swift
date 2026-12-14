@@ -378,6 +378,13 @@ class ReactNativeAssistbox: RCTEventEmitter {
 				if let list = params["components"] as? [Any] {
 					AssistboxActions.shared.showComponents(components: Self.components(from: list))
 				}
+			case "toggleMediaVisibility":
+				// iOS native C2C Agent (SFU) only: { mediaType: "video" | "audio", state: boolean }
+				guard let mediaType = Self.remoteMediaType(from: params["mediaType"]),
+					  let state = params["state"] as? Bool else {
+					break
+				}
+				AssistboxActions.shared.toggleMediaVisibility(mediaType: mediaType, state: state)
 			case "tryReconnection":
 				var showReconnectionDialog = true
 				if let value = params["showReconnectionDialog"] as? Bool {
@@ -441,7 +448,18 @@ class ReactNativeAssistbox: RCTEventEmitter {
 		"LBL_WAITING_QUEUE": .LBL_WAITING_QUEUE,
 		"VIEW_CONNECTION_QUALITY": .VIEW_CONNECTION_QUALITY,
 		"VIEW_MEETING_TIME": .VIEW_MEETING_TIME,
+		"BTN_TOGGLE_VIDEO_VISIBILITY_FOR_REMOTE": .BTN_TOGGLE_VIDEO_VISIBILITY_FOR_REMOTE,
+		"BTN_TOGGLE_AUDIO_VISIBILITY_FOR_REMOTE": .BTN_TOGGLE_AUDIO_VISIBILITY_FOR_REMOTE,
 	]
+
+	// JS sends "video" / "audio" (same strings as the SDK's RemoteMediaType.stringValue)
+	private static func remoteMediaType(from value: Any?) -> RemoteMediaType? {
+		switch value as? String {
+		case "video": return .video
+		case "audio": return .audio
+		default: return nil
+		}
+	}
 
 	private static let localViewPositionRawByName: [String: Int] = [
 		"topLeft": 0,
@@ -575,6 +593,11 @@ class ReactNativeAssistbox: RCTEventEmitter {
 		if let hiddenList = dictionary["hiddenComponentList"] as? [Any] {
 			options.hiddenComponentList = Self.components(from: hiddenList)
 		}
+		// { video?: boolean, audio?: boolean }; a missing value follows the company configuration
+		if let visibility = dictionary["initialMediaVisibility"] as? NSDictionary {
+			options.initialMediaVisibility = InitialMediaVisibility(video: visibility["video"] as? NSNumber,
+																	audio: visibility["audio"] as? NSNumber)
+		}
 		if let enableCallKit = dictionary["enableCallKit"] as? Bool {
 			options.enableCallKit = enableCallKit
 		}
@@ -702,6 +725,7 @@ class ReactNativeAssistbox: RCTEventEmitter {
 		case 21: return "TRANSLATE_FILE_FETCH_ERROR"
 		case 22: return "SOCKET_REPLACED"
 		case 23: return "CANCEL_SOCKET_REPLACEMENT"
+		case 24: return "MEDIA_VISIBILITY_TOGGLING_ERROR"
 		default: return "UNKNOWN"
 		}
 	}
@@ -780,6 +804,8 @@ class ReactNativeAssistbox: RCTEventEmitter {
 			"onStopMeetingButtonClick",
 			"onStartScreenShareButtonClick",
 			"onStopScreenShareButtonClick",
+			"onToggleMediaVisibilityButtonClick",
+			"onToggleMediaVisibility",
 		]
 	}
 
@@ -1014,5 +1040,21 @@ extension ReactNativeAssistbox: AssistboxEventDelegate {
 
 	func onStopScreenShareButtonClick() {
 		emitOrFallback("onStopScreenShareButtonClick") { AssistboxActions.shared.stopScreenShare() }
+	}
+
+	// iOS native C2C Agent (SFU) only. With a JS listener the app decides; otherwise the SDK default
+	// (toggleMediaVisibility with the requested state) runs.
+	func onToggleMediaVisibilityButtonClick(mediaType: RemoteMediaType, state: Bool) {
+		let isRegistered = eventListenerRegistry["onToggleMediaVisibilityButtonClick"] == true
+		if isRegistered && bridge != nil {
+			sendEvent(withName: "onToggleMediaVisibilityButtonClick",
+					  body: ["mediaType": mediaType.stringValue, "state": state])
+		} else {
+			AssistboxActions.shared.toggleMediaVisibility(mediaType: mediaType, state: state)
+		}
+	}
+
+	func onToggleMediaVisibility(mediaType: RemoteMediaType, state: Bool) {
+		sendEvent(withName: "onToggleMediaVisibility", body: ["mediaType": mediaType.stringValue, "state": state])
 	}
 }
