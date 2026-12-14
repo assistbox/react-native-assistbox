@@ -9,6 +9,7 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {('videoRoom'|'sip')} [webrtcPluginType] iOS and Android. Default: 'videoRoom'.
  * @property {string} [eventHandlerToken] iOS and Android.
  * @property {Object<string,string>} [eventHandlerHeaders] iOS and Android.
+ * @property {number} [participantWaitingTimeout] iOS and Android. Seconds; null, zero, negative or above 86400 waits without limit.
  */
 
 /**

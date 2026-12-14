@@ -22,6 +22,7 @@ import com.facebook.react.bridge.ReactMethod;
 import com.facebook.react.bridge.ReadableArray;
 import com.facebook.react.bridge.ReadableMap;
 import com.facebook.react.bridge.ReadableMapKeySetIterator;
+import com.facebook.react.bridge.ReadableType;
 import com.facebook.react.bridge.UiThreadUtil;
 import com.facebook.react.bridge.WritableMap;
 import com.facebook.react.modules.core.DeviceEventManagerModule;
@@ -619,6 +620,10 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 			} catch (JSONException e) {
 				e.printStackTrace();
 			}
+		}
+		// Seconds; null or non-number values are ignored so the SDK default (wait without limit) is kept
+		if (map.hasKey("participantWaitingTimeout") && map.getType("participantWaitingTimeout") == ReadableType.Number) {
+			options.participantWaitingTimeout = map.getInt("participantWaitingTimeout");
 		}
 		return options;
 	}
