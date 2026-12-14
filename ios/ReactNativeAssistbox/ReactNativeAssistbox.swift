@@ -601,6 +601,9 @@ class ReactNativeAssistbox: RCTEventEmitter {
 		if let holdPlaylistName = dictionary["holdPlaylistName"] as? String {
 			options.holdPlaylistName = holdPlaylistName
 		}
+		if let participantWaitingTimeout = dictionary["participantWaitingTimeout"] as? NSNumber {
+			options.participantWaitingTimeout = participantWaitingTimeout
+		}
 		if let statusString = dictionary["appointmentStatusToPlayWaitingPlaylist"] as? String {
 			switch statusString {
 			case "NEW": options.appointmentStatusToPlayWaitingPlaylist = .NEW

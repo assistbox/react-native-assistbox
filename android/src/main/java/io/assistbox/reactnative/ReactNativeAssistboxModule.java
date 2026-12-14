@@ -641,6 +641,10 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 				e.printStackTrace();
 			}
 		}
+		// Seconds; null or non-number values are ignored so the SDK default (wait without limit) is kept
+		if (map.hasKey("participantWaitingTimeout") && map.getType("participantWaitingTimeout") == ReadableType.Number) {
+			options.participantWaitingTimeout = map.getInt("participantWaitingTimeout");
+		}
 		return options;
 	}
 

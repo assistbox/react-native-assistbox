@@ -12,6 +12,7 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {RTPSenderParameters} [rtpSenderParameters] iOS and Android. Outgoing bitrate caps, in bps.
  * @property {number} [maxBitrate] Deprecated: use rtpSenderParameters.maxBitrate. Still accepted and forwarded to
  *   rtpSenderParameters.maxBitrate; rtpSenderParameters.maxBitrate wins when both are set.
+ * @property {number} [participantWaitingTimeout] iOS and Android. Seconds; null, zero, negative or above 86400 waits without limit.
  */
 
 /**
