@@ -70,12 +70,7 @@ Assistbox.dispatchAction('closeMicrophone');
 
 ## API reference
 
-Full documentation lives in [docs/](docs/README.md):
-
-- [All init options (`AssistboxOptions`)](docs/options.md)
-- [Events and payloads](docs/events.md)
-- [In-call actions (`dispatchAction`)](docs/api/dispatchAction.md)
-- [Native module architecture](docs/native-modules.md)
+Full documentation, including init options, events and in-call actions, lives at [docs.assistbox.io](https://docs.assistbox.io).
 
 ## License
 
