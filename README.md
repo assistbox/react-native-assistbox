@@ -66,6 +66,31 @@ Assistbox.initVideoCallWithAccessKey(
 Assistbox.dispatchAction('closeMicrophone');
 ```
 
+### Remote media visibility
+
+The native C2C agent of an SFU call can show or hide its local video or audio for the other participants without turning the camera or the microphone off. Other calls do not support it and report `MEDIA_VISIBILITY_TOGGLING_ERROR`.
+
+```js
+// Hide the local video from the other participants
+Assistbox.toggleMediaVisibility({ mediaType: 'video', state: false });
+
+// Applied state (also emitted for the initial visibility when the call starts)
+Assistbox.registerEventListener('onToggleMediaVisibility', ({ mediaType, state }) => {
+	console.log(mediaType, state ? 'visible' : 'hidden');
+});
+
+// Registering this listener replaces the default behavior of the toggle buttons;
+// call toggleMediaVisibility yourself to apply the change
+Assistbox.registerEventListener('onToggleMediaVisibilityButtonClick', ({ mediaType, state }) => {
+	Assistbox.toggleMediaVisibility({ mediaType, state });
+});
+```
+
+- `mediaType` is `'video'` or `'audio'`; `state: true` shows the media, `false` hides it. Invalid input is logged and ignored.
+- Failures are reported through `onError` with the code `MEDIA_VISIBILITY_TOGGLING_ERROR` (the payload contains the `mediaType`).
+- The `initialMediaVisibility` init option (`{ video?: boolean, audio?: boolean }`) sets the visibility applied when the call starts. A missing value follows the company configuration.
+- The toggle buttons can be hidden with the `BTN_TOGGLE_VIDEO_VISIBILITY_FOR_REMOTE` and `BTN_TOGGLE_AUDIO_VISIBILITY_FOR_REMOTE` components (`hiddenComponentList`, `hideComponents`). `showComponents` does not reveal components hidden by the server configuration.
+
 > **Note (iOS):** the native init methods (`initNativeVideoCallWithToken`, `initNativeVideoCallWithAccessKey`, `initNativeC2CModule*`) require the app's root view controller to be — or be embedded in — a `UINavigationController`; otherwise the error callback is invoked. The legacy `init*` methods do not have this requirement.
 
 ## API reference
