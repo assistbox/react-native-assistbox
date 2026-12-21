@@ -68,7 +68,7 @@ Assistbox.dispatchAction('closeMicrophone');
 
 ### Remote media visibility
 
-The native C2C agent of an SFU call can show or hide its local video or audio for the other participants without turning the camera or the microphone off. Other calls do not support it and report `MEDIA_VISIBILITY_TOGGLING_ERROR`.
+The native C2C agent of an SFU call can show or hide its local video or audio for the other participants without turning the camera or the microphone off. Other calls do not support it and report `MEDIA_VISIBILITY_TOGGLING_ERROR`. When the meeting screen is not open, the request is ignored and no callback is triggered.
 
 ```js
 // Hide the local video from the other participants
