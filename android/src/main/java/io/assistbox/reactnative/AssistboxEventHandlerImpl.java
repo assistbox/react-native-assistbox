@@ -10,6 +10,7 @@ import io.assistbox.annotation.OverridesDefaultBehavior;
 import io.assistbox.enums.AppointmentStatus;
 import io.assistbox.enums.FlashlightError;
 import io.assistbox.enums.MeetingEndReason;
+import io.assistbox.enums.RemoteMediaType;
 import io.assistbox.enums.ScreenShareEvent;
 import io.assistbox.enums.SipCallEvent;
 import io.assistbox.event.AssistboxEventHandler;
@@ -240,6 +241,14 @@ public class AssistboxEventHandlerImpl implements AssistboxEventHandler {
 		ReactNativeAssistboxModule.emitEventToReact("onSipCallEvent", params);
 	}
 
+	@Override
+	public void onToggleMediaVisibility(@NonNull RemoteMediaType mediaType, boolean state) {
+		WritableMap params = Arguments.createMap();
+		params.putString("mediaType", mediaType.getValue());
+		params.putBoolean("state", state);
+		ReactNativeAssistboxModule.emitEventToReact("onToggleMediaVisibility", params);
+	}
+
 
 	@Override
 	public void onOpenMicrophoneButtonClick() {
@@ -294,5 +303,10 @@ public class AssistboxEventHandlerImpl implements AssistboxEventHandler {
 	@Override
 	public void onStopScreenShareButtonClick() {
 		ReactNativeAssistboxModule.emitStopScreenShareButtonClick();
+	}
+
+	@Override
+	public void onToggleMediaVisibilityButtonClick(@NonNull RemoteMediaType mediaType, boolean state) {
+		ReactNativeAssistboxModule.emitToggleMediaVisibilityButtonClick(mediaType, state);
 	}
 }

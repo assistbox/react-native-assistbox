@@ -35,6 +35,7 @@ import java.util.Set;
 
 // Assistbox core
 import io.assistbox.Assistbox;
+import io.assistbox.InitialMediaVisibility;
 import io.assistbox.RTPSenderParameters;
 import io.assistbox.action.AssistboxActions;
 import io.assistbox.data.net.entity.CustomFont;
@@ -46,6 +47,7 @@ import io.assistbox.enums.Language;
 import io.assistbox.enums.LocalViewPosition;
 import io.assistbox.enums.MeetingButtonType;
 import io.assistbox.enums.MessageType;
+import io.assistbox.enums.RemoteMediaType;
 import io.assistbox.enums.SupportedMessagingServices;
 import io.assistbox.enums.UsageModule;
 import io.assistbox.enums.WebRTCPluginType;
@@ -641,6 +643,13 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 				e.printStackTrace();
 			}
 		}
+		// Missing option or values stay null, so the SDK follows the company configuration
+		if (map.hasKey("initialMediaVisibility") && map.getType("initialMediaVisibility") == ReadableType.Map) {
+			ReadableMap initialMediaVisibility = map.getMap("initialMediaVisibility");
+			options.initialMediaVisibility = new InitialMediaVisibility(
+					optionalBoolean(initialMediaVisibility, "video"),
+					optionalBoolean(initialMediaVisibility, "audio"));
+		}
 		return options;
 	}
 
@@ -707,12 +716,37 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 				}
 				AssistboxActions.tryReconnection(showReconnectionDialog);
 				break;
+			case "toggleMediaVisibility":
+				toggleMediaVisibility(params);
+				break;
 		}
+	}
+
+	// Invalid input is logged and skipped (like unknown component names) instead of crashing
+	private static void toggleMediaVisibility(ReadableMap params) {
+		String mediaTypeValue = params != null && params.hasKey("mediaType")
+				&& params.getType("mediaType") == ReadableType.String ? params.getString("mediaType") : null;
+		RemoteMediaType mediaType = RemoteMediaType.fromValue(mediaTypeValue);
+		if (mediaType == null) {
+			LogService.error(TAG, "toggleMediaVisibility: unknown mediaType: " + mediaTypeValue);
+			return;
+		}
+		Boolean state = optionalBoolean(params, "state");
+		if (state == null) {
+			LogService.error(TAG, "toggleMediaVisibility: state must be a boolean");
+			return;
+		}
+		AssistboxActions.toggleMediaVisibility(mediaType, state);
 	}
 
 	/** Returns the integer under {@code key}, or {@code null} when the key is missing or null. */
 	private static Integer optionalInt(ReadableMap map, String key) {
 		return map.hasKey(key) && !map.isNull(key) ? map.getInt(key) : null;
+	}
+
+	/** Returns the boolean under {@code key}, or {@code null} when the key is missing or not a boolean. */
+	private static Boolean optionalBoolean(ReadableMap map, String key) {
+		return map.hasKey(key) && map.getType(key) == ReadableType.Boolean ? map.getBoolean(key) : null;
 	}
 
 	// Unknown component names are logged and skipped (consistent with the iOS bridge) to
@@ -895,6 +929,20 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 					.emit("onStopScreenShareButtonClick", null);
 		} else {
 			AssistboxActions.stopScreenShare();
+		}
+	}
+
+	public static void emitToggleMediaVisibilityButtonClick(RemoteMediaType mediaType, boolean state) {
+		boolean isRegistered = eventListenerRegistry.get("onToggleMediaVisibilityButtonClick") == Boolean.TRUE;
+		if (isRegistered && reactContextInstance != null && reactContextInstance.hasActiveCatalystInstance()) {
+			WritableMap params = Arguments.createMap();
+			params.putString("mediaType", mediaType.getValue());
+			params.putBoolean("state", state);
+			reactContextInstance
+					.getJSModule(com.facebook.react.modules.core.DeviceEventManagerModule.RCTDeviceEventEmitter.class)
+					.emit("onToggleMediaVisibilityButtonClick", params);
+		} else {
+			AssistboxActions.toggleMediaVisibility(mediaType, state);
 		}
 	}
 

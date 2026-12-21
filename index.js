@@ -12,6 +12,16 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {RTPSenderParameters} [rtpSenderParameters] iOS and Android. Outgoing bitrate caps, in bps.
  * @property {number} [maxBitrate] Deprecated: use rtpSenderParameters.maxBitrate. Still accepted and forwarded to
  *   rtpSenderParameters.maxBitrate; rtpSenderParameters.maxBitrate wins when both are set.
+ * @property {InitialMediaVisibility} [initialMediaVisibility] Initial visibility of the local video and audio for
+ *   the other participants. Only the native C2C agent of an SFU call uses it.
+ */
+
+/**
+ * @typedef {Object} InitialMediaVisibility
+ * @property {boolean} [video] true shows, false hides the local video. When missing, the company configuration
+ *   is followed.
+ * @property {boolean} [audio] true shows, false hides the local audio. When missing, the company configuration
+ *   is followed.
  */
 
 /**
@@ -33,6 +43,11 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * - "onSocketReconnectionSuccess": null.
  * - "onStartScreenShareButtonClick" / "onStopScreenShareButtonClick": null — when a listener
  *   is registered, the SDK default behavior (start/stopScreenShare) is suppressed.
+ * - "onToggleMediaVisibility": { mediaType: 'video'|'audio', state: boolean } — the visibility applied by the
+ *   signal server (state true = visible to the participants).
+ * - "onToggleMediaVisibilityButtonClick": { mediaType: 'video'|'audio', state: boolean } — when a listener is
+ *   registered, the SDK default behavior (toggleMediaVisibility) is suppressed.
+ * Media visibility toggle failures are reported via onError with code MEDIA_VISIBILITY_TOGGLING_ERROR.
  * PiP enter failures are reported via onError with code PICTURE_IN_PICTURE_ENTER_ERROR.
  */
 
@@ -310,6 +325,20 @@ export default {
 			return;
 		}
 		ReactNativeAssistbox.dispatchAssistboxAction(action, params);
+	},
+
+	/**
+	 * Shows (state: true) or hides (state: false) the local video or audio for the other participants without
+	 * turning the camera or the microphone off. Only the native C2C agent of an SFU call supports it. Same as
+	 * dispatchAction('toggleMediaVisibility', { mediaType, state }); invalid input is logged and ignored.
+	 * @param {{ mediaType: ('video'|'audio'), state: boolean }} params
+	 */
+	toggleMediaVisibility({ mediaType, state } = {}) {
+		if (!ReactNativeAssistbox) {
+			console.warn('ReactNativeAssistbox native module is not available.');
+			return;
+		}
+		ReactNativeAssistbox.dispatchAssistboxAction('toggleMediaVisibility', { mediaType, state });
 	},
 
 	hideCustomDialog() {
