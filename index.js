@@ -12,7 +12,7 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {RTPSenderParameters} [rtpSenderParameters] iOS and Android. Outgoing bitrate caps, in bps.
  * @property {number} [maxBitrate] Deprecated: use rtpSenderParameters.maxBitrate. Still accepted and forwarded to
  *   rtpSenderParameters.maxBitrate; rtpSenderParameters.maxBitrate wins when both are set.
- * @property {boolean} [isSimulcastEnabled] iOS only, native init methods. Default: false. Publishes the local video in
+ * @property {boolean} [isSimulcastEnabled] iOS and Android, native init methods. Default: false. Publishes the local video in
  *   several resolutions at once, so each participant can receive the one its connection can carry. Applies to SFU calls.
  *   While it is on, rtpSenderParameters.maxBitrate does not limit the video; the audio limits still apply.
  */
