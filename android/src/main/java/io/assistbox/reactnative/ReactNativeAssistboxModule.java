@@ -540,6 +540,9 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 			}
 			options.rtpSenderParameters = rtpSenderParameters;
 		}
+		if (map.hasKey("isSimulcastEnabled") && map.getType("isSimulcastEnabled") == ReadableType.Boolean) {
+			options.isSimulcastEnabled = map.getBoolean("isSimulcastEnabled");
+		}
 		if (map.hasKey("waitingPlaylistName")) {
 			options.waitingPlaylistName = map.getString("waitingPlaylistName");
 		}

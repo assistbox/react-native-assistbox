@@ -595,6 +595,9 @@ class ReactNativeAssistbox: RCTEventEmitter {
 			}
 			options.rtpSenderParameters = rtpSenderParameters
 		}
+		if let isSimulcastEnabled = dictionary["isSimulcastEnabled"] as? Bool {
+			options.isSimulcastEnabled = isSimulcastEnabled
+		}
 		if let waitingPlaylistName = dictionary["waitingPlaylistName"] as? String {
 			options.waitingPlaylistName = waitingPlaylistName
 		}
