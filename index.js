@@ -12,6 +12,17 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * @property {{video?: boolean, audio?: boolean}} [initialMediaVisibility] iOS native C2C Agent (SFU).
  *   Whether the agent's video/audio reaches the other participants when the call starts. A missing
  *   value follows the company configuration (MEETING HOST_VIDEO_VISIBLE / HOST_AUDIO_VISIBLE), then visible.
+ * @property {RTPSenderParameters} [rtpSenderParameters] iOS and Android. Outgoing bitrate caps, in bps.
+ * @property {number} [maxBitrate] Deprecated: use rtpSenderParameters.maxBitrate. Still accepted and forwarded to
+ *   rtpSenderParameters.maxBitrate; rtpSenderParameters.maxBitrate wins when both are set.
+ */
+
+/**
+ * @typedef {Object} RTPSenderParameters
+ * @property {number} [maxBitrate] Caps audio and video senders, in bps. When missing, the backend media stream
+ *   settings bitrate is used.
+ * @property {number} [maxBitrateAudioOnly] Caps only audio senders, in bps (e.g. 40000 or 128000); overrides
+ *   maxBitrate for audio. Does not disable the backend bitrate for video.
  */
 
 /**
