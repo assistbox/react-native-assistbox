@@ -384,6 +384,15 @@ class ReactNativeAssistbox: RCTEventEmitter {
 					showReconnectionDialog = value
 				}
 				AssistboxActions.shared.tryReconnection(showReconnectionDialog)
+			case "triggerRemoteAction":
+				guard let requestId = (params["requestId"] as? String).flatMap(UUID.init(uuidString:)) else {
+					NSLog("[Assistbox] triggerRemoteAction needs the requestId of an onTriggerRemoteAction event")
+					return
+				}
+				AssistboxActions.shared.triggerRemoteAction(
+					remoteActionRequestId: requestId,
+					success: params["success"] as? Bool ?? false
+				)
 			default:
 				break
 			}
@@ -748,7 +757,6 @@ class ReactNativeAssistbox: RCTEventEmitter {
 
 	// MARK: - Event emitter
 
-	// onTriggerRemoteAction is intentionally not exposed.
 	override func supportedEvents() -> [String]! {
 		return [
 			"onMeetingStart",
@@ -791,14 +799,16 @@ class ReactNativeAssistbox: RCTEventEmitter {
 			"onStopMeetingButtonClick",
 			"onStartScreenShareButtonClick",
 			"onStopScreenShareButtonClick",
+			"onTriggerRemoteAction",
 		]
 	}
 
-	// Button-click events are forwarded to JS when a listener is registered; otherwise the native default behavior runs
-	fileprivate func emitOrFallback(_ eventName: String, fallback: () -> Void) {
+	// Button-click and remote action events are forwarded to JS when a listener is registered; otherwise the native
+	// default behavior runs
+	fileprivate func emitOrFallback(_ eventName: String, body: [String: Any]? = nil, fallback: () -> Void) {
 		let isRegistered = eventListenerRegistry[eventName] == true
 		if isRegistered && bridge != nil {
-			sendEvent(withName: eventName, body: nil)
+			sendEvent(withName: eventName, body: body)
 		} else {
 			fallback()
 		}
@@ -1025,5 +1035,15 @@ extension ReactNativeAssistbox: AssistboxEventDelegate {
 
 	func onStopScreenShareButtonClick() {
 		emitOrFallback("onStopScreenShareButtonClick") { AssistboxActions.shared.stopScreenShare() }
+	}
+
+	// Implementing this turns off the SDK's own answer, so without a JS listener the request is allowed here
+	func onTriggerRemoteAction(remoteActionType: OverridableRemoteActionType, remoteActionRequestId: UUID) {
+		emitOrFallback("onTriggerRemoteAction", body: [
+			"remoteActionType": remoteActionType.stringValue, // normalization happens in JS
+			"requestId": remoteActionRequestId.uuidString,
+		]) {
+			AssistboxActions.shared.triggerRemoteAction(remoteActionRequestId: remoteActionRequestId, success: true)
+		}
 	}
 }

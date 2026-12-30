@@ -33,6 +33,13 @@ import { DeviceEventEmitter, NativeEventEmitter, NativeModules, Platform } from 
  * - "onSocketReconnectionSuccess": null.
  * - "onStartScreenShareButtonClick" / "onStopScreenShareButtonClick": null — when a listener
  *   is registered, the SDK default behavior (start/stopScreenShare) is suppressed.
+ * - "onTriggerRemoteAction": { remoteActionType: string, requestId: string } — the remote participant requests an
+ *   action on this device. remoteActionType is normalized to SCREAMING_SNAKE in the bridge: OPEN_CLIENT_CAMERA,
+ *   CLOSE_CLIENT_CAMERA, OPEN_CLIENT_MICROPHONE, CLOSE_CLIENT_MICROPHONE, START_SCREEN_SHARE, STOP_SCREEN_SHARE,
+ *   CHANGE_CAMERA_DIRECTION, GET_LOCATION, OPEN_FLASHLIGHT, CLOSE_FLASHLIGHT. Without a listener the SDK allows every
+ *   request. With one, answer EVERY request, also the types the app does not know:
+ *   dispatchAction('triggerRemoteAction', { requestId, success }). Until then the action is not applied and the
+ *   requester gets no result.
  * PiP enter failures are reported via onError with code PICTURE_IN_PICTURE_ENTER_ERROR.
  */
 
@@ -58,8 +65,28 @@ const SIP_CALL_EVENT_BY_IOS_NAME = {
 	no_extension: 'NO_EXTENSION',
 };
 
+// Both platforms send the names of the signalling protocol; a type that is not in the table passes through unchanged
+const REMOTE_ACTION_TYPE_BY_NATIVE_NAME = {
+	triggerOpenClientMicrophone: 'OPEN_CLIENT_MICROPHONE',
+	triggerCloseClientMicrophone: 'CLOSE_CLIENT_MICROPHONE',
+	triggerOpenClientCamera: 'OPEN_CLIENT_CAMERA',
+	triggerCloseClientCamera: 'CLOSE_CLIENT_CAMERA',
+	triggerStartScreenShare: 'START_SCREEN_SHARE',
+	triggerStopScreenShare: 'STOP_SCREEN_SHARE',
+	changeCameraDirection: 'CHANGE_CAMERA_DIRECTION',
+	location: 'GET_LOCATION',
+	cameraFlashOn: 'OPEN_FLASHLIGHT',
+	cameraFlashOff: 'CLOSE_FLASHLIGHT',
+};
+
 // Converts platform-specific native strings to canonical SCREAMING_SNAKE; other events pass through unchanged
 function normalizeEvent(eventName, payload) {
+	if (eventName === 'onTriggerRemoteAction' && payload) {
+		return {
+			...payload,
+			remoteActionType: REMOTE_ACTION_TYPE_BY_NATIVE_NAME[payload.remoteActionType] || payload.remoteActionType,
+		};
+	}
 	if (eventName !== 'onScreenShareEvent' && eventName !== 'onSipCallEvent') return payload;
 	if (!payload || typeof payload.event !== 'string') return payload;
 	if (eventName === 'onScreenShareEvent') {
@@ -301,8 +328,9 @@ export default {
 
 	/**
 	 * Actions (iOS and Android) include: startScreenShare, stopScreenShare, pauseScreenShare,
-	 * resumeScreenShare, hideComponents/showComponents ({ components: string[] }) and
-	 * stopMeeting ({ showEndMeetingDialog?: boolean }). See docs/api/dispatchAction.md.
+	 * resumeScreenShare, hideComponents/showComponents ({ components: string[] }),
+	 * stopMeeting ({ showEndMeetingDialog?: boolean }) and triggerRemoteAction ({ requestId: string, success: boolean }),
+	 * the answer to an onTriggerRemoteAction event. See docs/api/dispatchAction.md.
 	 */
 	dispatchAction(action, params = {}) {
 		if (!ReactNativeAssistbox) {
