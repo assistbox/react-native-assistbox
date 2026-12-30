@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 // Assistbox core
 import io.assistbox.Assistbox;
@@ -46,6 +47,7 @@ import io.assistbox.enums.Language;
 import io.assistbox.enums.LocalViewPosition;
 import io.assistbox.enums.MeetingButtonType;
 import io.assistbox.enums.MessageType;
+import io.assistbox.enums.OverridableRemoteActionType;
 import io.assistbox.enums.SupportedMessagingServices;
 import io.assistbox.enums.UsageModule;
 import io.assistbox.enums.WebRTCPluginType;
@@ -707,7 +709,23 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 				}
 				AssistboxActions.tryReconnection(showReconnectionDialog);
 				break;
+			case "triggerRemoteAction":
+				answerRemoteAction(params);
+				break;
 		}
+	}
+
+	// The requestId comes from an onTriggerRemoteAction event; a missing success rejects the request (as in the iOS bridge)
+	private static void answerRemoteAction(ReadableMap params) {
+		UUID requestId;
+		try {
+			requestId = UUID.fromString(params.getString("requestId"));
+		} catch(RuntimeException e) {
+			LogService.error(TAG, "triggerRemoteAction needs the requestId of an onTriggerRemoteAction event");
+			return;
+		}
+		boolean success = params.hasKey("success") && !params.isNull("success") && params.getBoolean("success");
+		AssistboxActions.triggerRemoteAction(requestId, success);
 	}
 
 	/** Returns the integer under {@code key}, or {@code null} when the key is missing or null. */
@@ -895,6 +913,19 @@ public class ReactNativeAssistboxModule extends ReactContextBaseJavaModule {
 					.emit("onStopScreenShareButtonClick", null);
 		} else {
 			AssistboxActions.stopScreenShare();
+		}
+	}
+
+	// Overriding the event turns off the SDK's own answer, so without a JS listener the request is allowed here
+	public static void emitTriggerRemoteAction(OverridableRemoteActionType remoteActionType, UUID requestId) {
+		boolean isRegistered = eventListenerRegistry.get("onTriggerRemoteAction") == Boolean.TRUE;
+		if (isRegistered && reactContextInstance != null && reactContextInstance.hasActiveCatalystInstance()) {
+			WritableMap params = Arguments.createMap();
+			params.putString("remoteActionType", remoteActionType.getName()); // normalization happens in JS
+			params.putString("requestId", requestId.toString());
+			emitEventToReact("onTriggerRemoteAction", params);
+		} else {
+			AssistboxActions.triggerRemoteAction(requestId, true);
 		}
 	}
 

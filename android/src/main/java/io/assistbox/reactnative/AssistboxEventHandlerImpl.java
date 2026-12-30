@@ -10,6 +10,7 @@ import io.assistbox.annotation.OverridesDefaultBehavior;
 import io.assistbox.enums.AppointmentStatus;
 import io.assistbox.enums.FlashlightError;
 import io.assistbox.enums.MeetingEndReason;
+import io.assistbox.enums.OverridableRemoteActionType;
 import io.assistbox.enums.ScreenShareEvent;
 import io.assistbox.enums.SipCallEvent;
 import io.assistbox.event.AssistboxEventHandler;
@@ -24,6 +25,8 @@ import androidx.annotation.OptIn;
 import androidx.lifecycle.Lifecycle;
 
 import org.json.JSONObject;
+
+import java.util.UUID;
 
 public class AssistboxEventHandlerImpl implements AssistboxEventHandler {
 
@@ -294,5 +297,10 @@ public class AssistboxEventHandlerImpl implements AssistboxEventHandler {
 	@Override
 	public void onStopScreenShareButtonClick() {
 		ReactNativeAssistboxModule.emitStopScreenShareButtonClick();
+	}
+
+	@Override
+	public void onTriggerRemoteAction(@NonNull OverridableRemoteActionType remoteActionType, @NonNull UUID remoteActionRequestId) {
+		ReactNativeAssistboxModule.emitTriggerRemoteAction(remoteActionType, remoteActionRequestId);
 	}
 }
